@@ -1,6 +1,5 @@
 from flask import Flask, render_template , request , redirect ,url_for
 from tinydb import TinyDB, Query
-import random
 
 app = Flask(__name__)
 #createing typedb
@@ -16,7 +15,9 @@ def root():
 def add():
     #add new item
     title = request.form.get("title")
-    db.insert({'id':random.randint(0, 1000),'title': title, 'complete': False})
+    existing_ids = [todo.get('id', 0) for todo in db.all()]
+    todo_id = max(existing_ids, default=0) + 1
+    db.insert({'id': todo_id, 'title': title, 'complete': False})
     return redirect(url_for("root"))
 
 @app.route("/update",methods=["POST"])
